@@ -1,0 +1,24 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Разложить файлы
+        run: |
+          unzip -o ExpressiveKeyboard-flat.zip
+          mkdir -p app/src/main/java/com/expressive/keyboard app/src/main/res/xml
+          mv app-build.gradle.kts app/build.gradle.kts
+          mv AndroidManifest.xml app/src/main/
+          mv method.xml app/src/main/res/xml/
+          mv *.kt app/src/main/java/com/expressive/keyboard/
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: "8.5" }
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ExpressiveKeyboard-apk
+          path: app/build/outputs/apk/debug/*.apk
